@@ -1,0 +1,11 @@
+# Đẩy lên nhánh main thì tự dựng và chạy bản mới trên Cloud Run
+substitutions: { _ANH: "asia-southeast1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/vrg-crck-api" }
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: [build, -t, "$_ANH:$COMMIT_SHA", .]
+  - name: gcr.io/cloud-builders/docker
+    args: [push, "$_ANH:$COMMIT_SHA"]
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: [run, services, update, vrg-crck-api, --image, "$_ANH:$COMMIT_SHA", --region, asia-southeast1, --quiet]
+options: { logging: CLOUD_LOGGING_ONLY, dynamicSubstitutions: true }
